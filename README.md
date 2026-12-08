@@ -1,130 +1,76 @@
-# NovaTech Internal Assistant – RAG Chatbot
+NovaTech Internal Assistant: RAG Chatbot
 
-## Project Overview
-NovaTech Internal Assistant is an AI-powered chatbot that helps employees find information about company policies, products, and procedures. It uses Retrieval-Augmented Generation (RAG) to retrieve relevant information from internal documents and generate accurate, context-based responses.
+An AI chatbot that answers employee questions about company policies, products and procedures. It retrieves the relevant passages from internal documents and gives them to an LLM, so answers are based on the documents instead of the model's guesses.
 
-## Features
-- Answers questions about company policies, products, and procedures.
-- Retrieves relevant information from internal text documents.
-- Generates context-based responses using Groq LLM.
-- Displays source documents for generated answers.
-- Maintains conversation history.
-- Supports two document retrieval approaches: ChromaDB and TF-IDF.
+Live Demo | Demo Video
 
-## Technologies Used
-- Python
-- Streamlit
-- Groq API
-- OpenAI Python SDK
-- ChromaDB
-- TF-IDF
-- Scikit-learn
-- Python-dotenv
+https://www.youtube.com/watch?v=cQw1oTGnI5c&feature=youtu.be
+<img width="1462" height="836" alt="Screenshot 2026-12-08 115714" src="https://github.com/user-attachments/assets/ef06c405-b68e-452c-9a63-fa37e7651eb5" />
 
-## Project Structure
 
-```text
-NOVATECH-RAG-CHATBOT/
-│
-├── main.py
-├── streamlit_app.py
-├── streamlit_app_tfidf.py
-├── requirements.txt
-├── .env
-│
-├── _data/
+
+What it does
+Answers questions using only the content of the internal documents.
+Shows the source documents behind each answer.
+Keeps conversation history within a session.
+Includes two retrieval versions (TF-IDF and ChromaDB) so they can be compared.
+How it works
+The user asks a question in the Streamlit app.
+The documents in data/ are split into paragraphs.
+The most relevant paragraphs are retrieved (TF-IDF vectors with cosine similarity).
+The retrieved text and the question are sent to a Groq-hosted LLM (gpt-oss-120b) in an engineered prompt.
+The app shows the answer along with its source documents.
+Two retrieval approaches
+	TF-IDF (streamlit_app_tfidf.py)	ChromaDB (streamlit_app.py)
+Method	TF-IDF vectors + cosine similarity	Semantic similarity search
+Setup	Lightweight, only scikit-learn	Needs ChromaDB
+Used in live demo	Yes	No
+
+I built both and compared them before choosing TF-IDF for the deployed version. ADD_ONE_OR_TWO_LINES_ON_WHY (for example: faster startup, fewer dependencies, and good results on this small, keyword-rich document set).
+
+Tech stack
+
+Python, Streamlit, Groq API (OpenAI-compatible SDK), scikit-learn, ChromaDB, python-dotenv
+
+Project structure
+text
+RAG_CHATBOT_DEPLOYMENT/
+├── data/
 │   ├── company_policy.txt
 │   ├── products.txt
 │   └── procedures.txt
-│
-└── venv/
-```
-
-## RAG Approaches
-
-### 1. ChromaDB-Based RAG
-- Splits documents into paragraphs.
-- Stores document chunks in ChromaDB.
-- Uses semantic similarity search to retrieve relevant chunks.
-- Sends retrieved context to the Groq LLM.
-
-### 2. TF-IDF-Based RAG
-- Splits documents into paragraphs.
-- Converts text into TF-IDF vectors.
-- Uses cosine similarity to retrieve relevant chunks.
-- Sends retrieved context to the Groq LLM.
-
-## Installation and Setup
-
-### 1. Clone the Repository
-
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd NOVATECH-RAG-CHATBOT
-```
-
-### 2. Create a Virtual Environment
-
-```bash
+├── main.py
+├── streamlit_app.py            # ChromaDB version
+├── streamlit_app_tfidf.py      # TF-IDF version (deployed)
+├── requirements.txt
+├── Dockerfile
+└── .gitignore
+Run locally
+bash
+git clone https://github.com/Sruthi-6724/RAG_CHATBOT_DEPLOYMENT.git
+cd RAG_CHATBOT_DEPLOYMENT
 python -m venv venv
-```
-
-### 3. Activate Virtual Environment
-
-Windows PowerShell:
-
-```powershell
-.\venv\Scripts\Activate.ps1
-```
-
-### 4. Install Dependencies
-
-```bash
+venv\Scripts\activate          # Windows (macOS/Linux: source venv/bin/activate)
 pip install -r requirements.txt
-```
 
-### 5. Configure API Key
+Create a .env file in the project folder:
 
-Create a `.env` file in the project directory:
-
-```env
+env
 GROQ_API_KEY=your_groq_api_key
-```
 
-### 6. Run the Application
+Run the app:
 
-ChromaDB-based application:
-
-```bash
-streamlit run streamlit_app.py
-```
-
-TF-IDF-based application:
-
-```bash
+bash
 streamlit run streamlit_app_tfidf.py
-```
+Deployment
 
-## How It Works
+Deployed on Streamlit Community Cloud. The Groq key is stored in the app's Secrets settings (GROQ_API_KEY), not in the code. A Dockerfile is included for container-based hosting.
 
-1. User enters a question.
-2. The system searches internal documents.
-3. Relevant document chunks are retrieved.
-4. Retrieved information is added to the LLM prompt.
-5. Groq LLM generates a context-based response.
-6. The chatbot displays the answer along with its source documents.
+Limitations and future work
+Works on plain text files only. PDF and DOCX support is planned.
+Retrieval is paragraph-based; smarter chunking could improve answers on long documents.
+Adding a systematic evaluation set for retrieval and answer quality.
+User authentication for real internal use.
+Author
 
-## Security
-- API keys are stored in environment variables.
-- The `.env` file should not be committed to GitHub.
-- Internal company documents should only be shared with authorized users.
-
-## Future Enhancements
-- Support for PDF and DOCX documents.
-- Improved document chunking strategies.
-- User authentication.
-- More advanced retrieval techniques.
-- Deployment to a cloud platform.
-
-## Author
-Developed as a Python-based Retrieval-Augmented Generation (RAG) chatbot project.
+Venkata Naga Sruthi Lakshmi Kola B.Tech, Computer Science & Artificial Intelligence LinkedIn | GitHub | sruthikola67@gmail.com
